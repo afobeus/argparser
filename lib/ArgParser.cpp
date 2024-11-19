@@ -19,15 +19,18 @@ Argument Argument::MultiValue(int min_value) {
     return *this;
 }
 
+Argument::Argument(Node* node, const std::string& description) : bst_node(node), description(description),
+positional(false), multi_value(false), min_multi_value(0) {}
+
 template<typename ValueStorage>
 Argument Argument::StoreValue(ValueStorage& value) {
-    this->bst_node.SetValueStorage(value);
+    this->bst_node->SetValueStorage(value);
     return *this;
 }
 
 template<typename ValueStorage>
 Argument Argument::StoreValues(ValueStorage &value) {
-    this->bst_node.SetValueStorage(value);
+    this->bst_node->SetValueStorage(value);
     return *this;
 }
 
@@ -62,26 +65,36 @@ bool ArgParser::GetFlag(const std::string& full_name) {
     return GetValue<bool>(full_name);
 }
 
-Argument ArgParser::AddStringArgument(const std::string &full_name, const std::string &param_description) {
-
+template<typename ValueType>
+Argument ArgParser::AddArgument(const std::string& full_name, const std::string& param_description, char short_name) {
+    Node* node = bst.add(full_name);
+    NodeValue value_storage = std::vector<ValueType>();
+    node->SetValueStorage(value_storage);
+    if (short_name != '\0')
+        nodes_by_short_name[short_name - 'a'] = node;
+    return Argument{node, param_description};
 }
 
-Argument ArgParser::AddStringArgument(char short_name, const std::string &full_name, const std::string &param_description) {
+Argument ArgParser::AddStringArgument(const std::string& full_name, const std::string& param_description) {
+    return AddArgument<std::string>(full_name, param_description);
+}
 
+Argument ArgParser::AddStringArgument(char short_name, const std::string& full_name, const std::string& param_description) {
+    return AddArgument<std::string>(full_name, param_description, short_name);
 }
 
 Argument ArgParser::AddIntArgument(const std::string &full_name, const std::string &param_description) {
-
+    return AddArgument<std::string>(full_name, param_description);
 }
 
-Argument ArgParser::AddIntArgument(char short_name, const std::string &full_name, const std::string &param_description) {
-
+Argument ArgParser::AddIntArgument(char short_name, const std::string& full_name, const std::string& param_description) {
+    return AddArgument<std::string>(full_name, param_description, short_name);
 }
 
-Argument ArgParser::AddFlag(const std::string &full_name, const std::string &param_description) {
-
+Argument ArgParser::AddFlag(const std::string &full_name, const std::string& param_description) {
+    return AddArgument<std::string>(full_name, param_description);
 }
 
-Argument ArgParser::AddFlag(char short_name, const std::string &full_name, const std::string &param_description) {
-
+Argument ArgParser::AddFlag(char short_name, const std::string& full_name, const std::string& param_description) {
+    return AddArgument<std::string>(full_name, param_description, short_name);
 }
