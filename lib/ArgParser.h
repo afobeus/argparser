@@ -1,9 +1,41 @@
 #pragma once
 
+#include "BinarySearchTree.h"
+
 namespace ArgumentParser {
+class Argument {
+public:
+    Argument Default(const NodeValue& value);
+
+    template<typename ValueStorage>
+    Argument StoreValue(ValueStorage& value);
+    template<typename ValueStorage>
+    Argument StoreValues(ValueStorage& value);
+
+    Argument Positional();
+    Argument MultiValue(int min_value);
+private:
+    Node bst_node;
+    NodeValue default_value;
+};
 
 class ArgParser {
-    // Your Implementation here!
+public:
+    explicit ArgParser(const std::string& description);
+    Argument AddStringArgument(const std::string& full_name, const std::string& description="");
+    Argument AddStringArgument(char short_name, const std::string& full_name,
+                               const std::string& description="");
+    Argument AddIntArgument(const std::string& full_name, const std::string& description="");
+    Argument AddIntArgument(char short_name, const std::string& full_name,
+                            const std::string& description="");
+    Argument AddFlag(const std::string& full_name, const std::string& description="");
+    Argument AddFlag(char short_name, const std::string& full_name, const std::string& description="");
+    bool Parse(const std::vector<std::string>& arg);
+    bool Parse(int argc, char** argv);
+    std::string GetStringValue(const std::string& full_name);
+    int GetIntValue(const std::string& full_name);
+    bool GetFlag(const std::string& full_name);
+private:
 };
 
 } // namespace ArgumentParser
