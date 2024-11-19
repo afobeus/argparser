@@ -1,14 +1,18 @@
 #include "BinarySearchTree.h"
 
 
-template<typename NodeContent>
-Node<NodeContent>::Node(int value, Node* parent, Node* left, Node* right) {
+Node::Node(std::string& key, Node* parent, Node* left, Node* right) : key(key), parent(parent), left(left), right(right) {}
 
+void Node::SetValueStorage(NodeValue& new_value) {
+    value = &new_value;
 }
 
-template<typename NodeContent>
-Node<NodeContent>* BinarySearchTree<NodeContent>::find(int value) const {
-    Node<NodeContent>* cur_node = root;
+void Node::ChangeValue(NodeValue& new_value) {
+    *value = new_value;
+}
+
+Node* BinarySearchTree::find(std::string& value) const {
+    Node* cur_node = root;
     while (cur_node) {
         if (value == cur_node->key)
             return cur_node;
@@ -20,21 +24,20 @@ Node<NodeContent>* BinarySearchTree<NodeContent>::find(int value) const {
     return nullptr;
 }
 
-template<typename NodeContent>
-void BinarySearchTree<NodeContent>::add(int value) {
+void BinarySearchTree::add(std::string& value) {
     if (find(value))
         return;
     if (not root)
-        root = new Node<NodeContent>(value, nullptr);
+        root = new Node(value, nullptr);
     else {
-        Node<NodeContent>* prev_node = nullptr;
-        Node<NodeContent>* cur_node = root;
+        Node* prev_node = nullptr;
+        Node* cur_node = root;
         while (cur_node) {
             prev_node = cur_node;
             if (value < cur_node->key)
-                cur_node = cur_node->left;
+                cur_node = cur_node->left();
             else
-                cur_node = cur_node->right;
+                cur_node = cur_node->right();
         }
         if (value < prev_node->key)
             prev_node->left = new Node(value, prev_node);
@@ -43,25 +46,22 @@ void BinarySearchTree<NodeContent>::add(int value) {
     }
 }
 
-template<typename NodeContent>
-Node<NodeContent>* BinarySearchTree<NodeContent>::min(Node<NodeContent>* node) {
+Node* BinarySearchTree::min(Node* node) {
     while (node->left)
         node = node->left;
     return node;
 }
 
-template<typename NodeContent>
-Node<NodeContent>* BinarySearchTree<NodeContent>::max(Node<NodeContent>* node) {
+Node* BinarySearchTree::max(Node* node) {
     while (node->right)
         node = node->right;
     return node;
 }
 
-template<typename NodeContent>
-Node<NodeContent>* BinarySearchTree<NodeContent>::next(Node<NodeContent>* node) {
+Node* BinarySearchTree::next(Node* node) {
     if (node->right)
         return min(node->right);
-    Node<NodeContent>* par_node = node->parent;
+    Node* par_node = node->parent;
     while (par_node and par_node->right == node and par_node->parent) {
         node = par_node;
         par_node = par_node->parent;
@@ -71,11 +71,10 @@ Node<NodeContent>* BinarySearchTree<NodeContent>::next(Node<NodeContent>* node) 
     return par_node;
 }
 
-template<typename NodeContent>
-Node<NodeContent>* BinarySearchTree<NodeContent>::prev(Node<NodeContent>* node) {
+Node* BinarySearchTree::prev(Node* node) {
     if (node->left)
         return max(node->left);
-    Node<NodeContent>* par_node = node->parent;
+    Node* par_node = node->parent;
     while (par_node and par_node->left == node and par_node->parent) {
         node = par_node;
         par_node = par_node->parent;
@@ -85,8 +84,7 @@ Node<NodeContent>* BinarySearchTree<NodeContent>::prev(Node<NodeContent>* node) 
     return par_node;
 }
 
-template<typename NodeContent>
-void BinarySearchTree<NodeContent>::del(Node<NodeContent>* node) {
+void BinarySearchTree::del(Node* node) {
     if (not node)
         return;
     if (not node->left and not node->right) {
@@ -116,7 +114,7 @@ void BinarySearchTree<NodeContent>::del(Node<NodeContent>* node) {
         node->left->parent = node->parent;
         delete node;
     } else {
-        Node<NodeContent>* next_node = next(node);
+        Node* next_node = next(node);
         node->key = next_node->key;
         del(next_node);
     }
