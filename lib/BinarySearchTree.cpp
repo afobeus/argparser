@@ -25,11 +25,12 @@ Node* BinarySearchTree::find(const std::string& value) const {
     return nullptr;
 }
 
-void BinarySearchTree::add(const std::string& key) {
-    if (find(key))
-        return;
+Node* BinarySearchTree::add(const std::string& key) {
+    Node* found_node = find(key);
+    if (found_node)
+        return found_node;
     if (not root)
-        root = new Node(key, nullptr, nullptr, nullptr);
+        return root = new Node(key, nullptr, nullptr, nullptr);
     else {
         Node* prev_node = nullptr;
         Node* cur_node = root;
@@ -41,9 +42,9 @@ void BinarySearchTree::add(const std::string& key) {
                 cur_node = cur_node->right;
         }
         if (key < prev_node->key)
-            prev_node->left = new Node(key, prev_node, nullptr, nullptr);
+            return prev_node->left = new Node(key, prev_node, nullptr, nullptr);
         else
-            prev_node->right = new Node(key, prev_node, nullptr, nullptr);
+            return prev_node->right = new Node(key, prev_node, nullptr, nullptr);
     }
 }
 

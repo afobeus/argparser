@@ -21,7 +21,7 @@ struct Node {
 class BinarySearchTree {
 public:
     Node* find(const std::string& value) const;
-    void add(const std::string& key);
+    Node* add(const std::string& key);
     static Node* min(Node* node);
     static Node* next(Node* node);
     void del(Node* node);
