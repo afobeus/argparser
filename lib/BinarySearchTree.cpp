@@ -7,7 +7,7 @@ void Node::SetValueStorage(NodeValue& new_value) {
     value = &new_value;
 }
 
-void Node::ChangeValue(NodeValue& new_value) {
+void Node::ChangeValue(NodeValue& new_value) const {
     *value = new_value;
 }
 
@@ -24,37 +24,31 @@ Node* BinarySearchTree::find(std::string& value) const {
     return nullptr;
 }
 
-void BinarySearchTree::add(std::string& value) {
-    if (find(value))
+void BinarySearchTree::add(std::string& key) {
+    if (find(key))
         return;
     if (not root)
-        root = new Node(value, nullptr);
+        root = new Node(key, nullptr, nullptr, nullptr);
     else {
         Node* prev_node = nullptr;
         Node* cur_node = root;
         while (cur_node) {
             prev_node = cur_node;
-            if (value < cur_node->key)
-                cur_node = cur_node->left();
+            if (key < cur_node->key)
+                cur_node = cur_node->left;
             else
-                cur_node = cur_node->right();
+                cur_node = cur_node->right;
         }
-        if (value < prev_node->key)
-            prev_node->left = new Node(value, prev_node);
+        if (key < prev_node->key)
+            prev_node->left = new Node(key, prev_node, nullptr, nullptr);
         else
-            prev_node->right = new Node(value, prev_node);
+            prev_node->right = new Node(key, prev_node, nullptr, nullptr);
     }
 }
 
 Node* BinarySearchTree::min(Node* node) {
     while (node->left)
         node = node->left;
-    return node;
-}
-
-Node* BinarySearchTree::max(Node* node) {
-    while (node->right)
-        node = node->right;
     return node;
 }
 
@@ -67,19 +61,6 @@ Node* BinarySearchTree::next(Node* node) {
         par_node = par_node->parent;
     }
     if (par_node and par_node->key <= node->key)
-        return nullptr;
-    return par_node;
-}
-
-Node* BinarySearchTree::prev(Node* node) {
-    if (node->left)
-        return max(node->left);
-    Node* par_node = node->parent;
-    while (par_node and par_node->left == node and par_node->parent) {
-        node = par_node;
-        par_node = par_node->parent;
-    }
-    if (par_node and par_node->key >= node->key)
         return nullptr;
     return par_node;
 }
