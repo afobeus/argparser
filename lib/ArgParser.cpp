@@ -13,7 +13,7 @@ Argument Argument::Positional() {
     return *this;
 }
 
-Argument Argument::MultiValue(int min_value=1) {
+Argument Argument::MultiValue(int min_value) {
     multi_value = true;
     min_multi_value = min_value;
     return *this;
