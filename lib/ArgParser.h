@@ -13,7 +13,7 @@ public:
     Argument StoreValues(ValueStorage& value);
 
     Argument Positional();
-    Argument MultiValue(int min_value);
+    Argument MultiValue(int min_value=0);
 private:
     Node bst_node;
     NodeValue default_value;
