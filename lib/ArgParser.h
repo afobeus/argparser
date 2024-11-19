@@ -32,7 +32,7 @@ private:
     template<typename ValueType>
     Argument AddArgument(const std::string& full_name, const std::string& param_description, char short_name='\0');
 
-
+    static bool ProcessValue(Node* target_node, const std::string& value);
 };
 
 } // namespace ArgumentParser

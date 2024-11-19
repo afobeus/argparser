@@ -22,6 +22,8 @@ public:
     Argument MultiValue(int min_value=1);
 
     NodeValue* value();
+    bool multi_value() const;
+    int arguments_count() const;
 private:
     NodeValue* value_{};
     NodeValue default_value_{};
@@ -29,6 +31,7 @@ private:
     bool positional_;
     bool multi_value_;
     int min_multi_value_;
+    int arguments_count_;
 };
 
 struct Node {
