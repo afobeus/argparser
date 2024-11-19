@@ -24,7 +24,7 @@ private:
 
 class ArgParser {
 public:
-    explicit ArgParser(const std::string& description);
+    explicit ArgParser(const std::string& parser_description);
     Argument AddStringArgument(const std::string& full_name, const std::string& description="");
     Argument AddStringArgument(char short_name, const std::string& full_name,
                                const std::string& description="");
@@ -35,10 +35,15 @@ public:
     Argument AddFlag(char short_name, const std::string& full_name, const std::string& description="");
     bool Parse(const std::vector<std::string>& arg);
     bool Parse(int argc, char** argv);
-    std::string GetStringValue(const std::string& full_name);
-    int GetIntValue(const std::string& full_name);
+    std::string GetStringValue(const std::string& full_name, int index=0);
+    int GetIntValue(const std::string& full_name, int index=0);
     bool GetFlag(const std::string& full_name);
 private:
+    BinarySearchTree bst;
+    std::string description;
+
+    template<typename ValueType>
+    ValueType GetValue(const std::string& full_name, int index=0);
 };
 
 } // namespace ArgumentParser
