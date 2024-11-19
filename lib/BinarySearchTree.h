@@ -4,7 +4,8 @@
 #include <string>
 #include <vector>
 
-#define NodeValue std::variant<bool, int, std::string, std::vector<int>>
+#define NodeValue std::variant<bool, int, std::string, std::vector<bool>, \
+std::vector<int>, std::vector<std::string>>
 
 struct Node {
     explicit Node(std::string& key, Node* parent, Node* left, Node* right);
