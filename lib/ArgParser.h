@@ -3,26 +3,7 @@
 #include "BinarySearchTree.h"
 
 namespace ArgumentParser {
-class Argument {
-public:
-    Argument(Node* node, const std::string& description);
 
-    template<typename ValueStorage>
-    Argument StoreValue(ValueStorage& value);
-    template<typename ValueStorage>
-    Argument StoreValues(ValueStorage& value);
-
-    Argument Default(const NodeValue& value);
-    Argument Positional();
-    Argument MultiValue(int min_value=1);
-private:
-    Node* bst_node;
-    NodeValue default_value;
-    std::string description;
-    bool positional;
-    bool multi_value;
-    int min_multi_value;
-};
 
 class ArgParser {
 public:
@@ -44,11 +25,14 @@ private:
     BinarySearchTree bst;
     std::string description;
     Node* nodes_by_short_name['z' - 'a' + 1] = {nullptr};
+    Argument* last_argument = nullptr;
 
     template<typename ValueType>
     ValueType GetValue(const std::string& full_name, int index=0);
     template<typename ValueType>
     Argument AddArgument(const std::string& full_name, const std::string& param_description, char short_name='\0');
+
+
 };
 
 } // namespace ArgumentParser

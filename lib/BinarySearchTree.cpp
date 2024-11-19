@@ -1,16 +1,8 @@
 #include "BinarySearchTree.h"
 
 
-Node::Node(const std::string& key, Node* parent, Node* left, Node* right) : key(key), value(), parent(parent),
+Node::Node(const std::string& key, Node* parent, Node* left, Node* right) : key(key), parent(parent),
 left(left), right(right) {}
-
-void Node::SetValueStorage(NodeValue& new_value) {
-    value = &new_value;
-}
-
-void Node::ChangeValue(NodeValue& new_value) const {
-    *value = new_value;
-}
 
 Node* BinarySearchTree::find(const std::string& value) const {
     Node* cur_node = root;

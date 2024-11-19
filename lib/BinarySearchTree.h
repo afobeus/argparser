@@ -4,15 +4,37 @@
 #include <string>
 #include <vector>
 
-#define NodeValue std::variant<std::monostate, bool, int, std::string, std::vector<bool>, \
+#define NodeValue std::variant<bool, int, std::string, std::vector<bool>, \
 std::vector<int>, std::vector<std::string>>
+
+
+class Argument {
+public:
+    explicit Argument(const std::string& description);
+
+    template<typename ValueStorage>
+    Argument StoreValue(ValueStorage& value);
+    template<typename ValueStorage>
+    Argument StoreValues(ValueStorage& value);
+
+    Argument Default(const NodeValue& value);
+    Argument Positional();
+    Argument MultiValue(int min_value=1);
+
+    NodeValue* value();
+private:
+    NodeValue* value_{};
+    NodeValue default_value_{};
+    std::string description_;
+    bool positional_;
+    bool multi_value_;
+    int min_multi_value_;
+};
 
 struct Node {
     explicit Node(const std::string& key, Node* parent, Node* left, Node* right);
-    void SetValueStorage(NodeValue& new_value);
-    void ChangeValue(NodeValue& new_value) const;
     std::string key;
-    NodeValue* value;
+    Argument* argument;
     Node* left;
     Node* right;
     Node* parent;
