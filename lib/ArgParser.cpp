@@ -3,16 +3,19 @@
 using namespace ArgumentParser;
 
 Argument Argument::Default(const NodeValue& value) {
-    this->default_value = value;
+    default_value = value;
     return *this;
 }
 
 Argument Argument::Positional() {
-
+    positional = true;
+    return *this;
 }
 
 Argument Argument::MultiValue(int min_value) {
-
+    multi_value = true;
+    min_multi_value = min_value;
+    return *this;
 }
 
 template<typename ValueStorage>

@@ -17,6 +17,9 @@ public:
 private:
     Node bst_node;
     NodeValue default_value;
+    bool positional;
+    bool multi_value;
+    int min_multi_value;
 };
 
 class ArgParser {
