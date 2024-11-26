@@ -16,6 +16,7 @@ public:
                             const std::string& description="");
     Argument AddFlag(const std::string& full_name, const std::string& description="");
     Argument AddFlag(char short_name, const std::string& full_name, const std::string& description="");
+
     bool Parse(const std::vector<std::string>& arg);
     bool Parse(int argc, char** argv);
     std::string GetStringValue(const std::string& full_name, int index=0);
@@ -26,13 +27,14 @@ private:
     std::string description;
     Node* nodes_by_short_name['z' - 'a' + 1] = {nullptr};
     Argument* last_argument = nullptr;
+    std::vector<Argument*> positional_storage_{};
 
     template<typename ValueType>
     ValueType GetValue(const std::string& full_name, int index=0);
     template<typename ValueType>
     Argument AddArgument(const std::string& full_name, const std::string& param_description, char short_name='\0');
 
-    static bool ProcessValue(Node* target_node, const std::string& value);
+    static bool ProcessValue(Argument* argument, const std::string& value);
 };
 
 } // namespace ArgumentParser

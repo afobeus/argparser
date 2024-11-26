@@ -16,6 +16,7 @@ public:
     Argument StoreValue(ValueStorage& value);
     template<typename ValueStorage>
     Argument StoreValues(ValueStorage& value);
+    void SetPositionalStorage(std::vector<Argument*>* storage);
 
     Argument Default(const NodeValue& value);
     Argument Positional();
@@ -23,12 +24,13 @@ public:
 
     NodeValue* value();
     bool multi_value() const;
+    int min_multi_value() const;
     int arguments_count() const;
 private:
     NodeValue* value_{};
     NodeValue default_value_{};
     std::string description_;
-    bool positional_;
+    std::vector<Argument*>* positional_storage_;
     bool multi_value_;
     int min_multi_value_;
     int arguments_count_;
