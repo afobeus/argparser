@@ -20,19 +20,24 @@ public:
 
     Argument Default(const NodeValue& value);
     Argument Positional();
-    Argument MultiValue(int min_value=1);
+    Argument MultiValue(size_t min_value=1);
 
     NodeValue* value();
     bool multi_value() const;
-    int min_multi_value() const;
-    int arguments_count() const;
+    size_t min_multi_value() const;
+    size_t arguments_count() const;
+    char short_name();
+    std::string full_name();
+    std::string description();
 private:
     NodeValue* value_{};
     NodeValue default_value_{};
+    char short_name_;
+    std::string full_name_;
     std::string description_;
     std::vector<Argument*>* positional_storage_;
     bool multi_value_;
-    int min_multi_value_;
+    size_t min_multi_value_;
     int arguments_count_;
 };
 
@@ -49,8 +54,8 @@ class BinarySearchTree {
 public:
     Node* find(const std::string& value) const;
     Node* add(const std::string& key);
-    static Node* min(Node* node);
-    static Node* next(Node* node);
+    Node* min(Node* node);
+    Node* next(Node* node);
     void del(Node* node);
 private:
     Node* root = nullptr;

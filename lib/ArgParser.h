@@ -22,19 +22,25 @@ public:
     std::string GetStringValue(const std::string& full_name, int index=0);
     int GetIntValue(const std::string& full_name, int index=0);
     bool GetFlag(const std::string& full_name);
+
+    void AddHelp(const std::string& full_name, const std::string& help_description="");
+    void AddHelp(char short_name, const std::string& full_name, const std::string& help_description="");
+    bool Help();
+    std::string HelpDescription();
 private:
-    BinarySearchTree bst;
-    std::string description;
-    Node* nodes_by_short_name['z' - 'a' + 1] = {nullptr};
-    Argument* last_argument = nullptr;
+    BinarySearchTree bst_;
+    std::string description_;
+    Node* nodes_by_short_name_['z' - 'a' + 1] = {nullptr};
     std::vector<Argument*> positional_storage_{};
+    std::string help_name_;
+    bool help_called_;
 
     template<typename ValueType>
     ValueType GetValue(const std::string& full_name, int index=0);
     template<typename ValueType>
     Argument AddArgument(const std::string& full_name, const std::string& param_description, char short_name='\0');
 
-    static bool ProcessValue(Argument* argument, const std::string& value);
+    bool ProcessValue(Argument* argument, const std::string& value);
 };
 
 } // namespace ArgumentParser
