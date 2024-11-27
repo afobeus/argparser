@@ -1,2 +1,1 @@
-add_library(argparser ArgParser.cpp)
-add_library(binarysearchtree BinarySearchTree.cpp)
+add_library(argparser ArgParser.cpp BinarySearchTree.cpp)
