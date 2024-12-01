@@ -4,8 +4,8 @@
 #include <string>
 #include <vector>
 
-#define NodeValue std::variant<bool, int, std::string, std::vector<bool>, \
-std::vector<int>, std::vector<std::string>>
+#define NodeValue std::variant<bool*, int*, std::string*, std::vector<bool>*, \
+std::vector<int>*, std::vector<std::string>*>
 
 
 class Argument {
@@ -13,9 +13,16 @@ public:
     explicit Argument(const std::string& description);
 
     template<typename ValueStorage>
-    Argument StoreValue(ValueStorage& value);
+    Argument StoreValue(ValueStorage& value_storage) {
+        value_ = &value_storage;
+        return *this;
+    }
+
     template<typename ValueStorage>
-    Argument StoreValues(ValueStorage& value);
+    Argument StoreValues(ValueStorage& value_storage) {
+        return StoreValue(value_storage);
+    }
+
     void SetPositionalStorage(std::vector<Argument*>* storage);
 
     Argument Default(const NodeValue& value);
@@ -30,7 +37,8 @@ public:
     std::string full_name();
     std::string description();
 private:
-    NodeValue* value_{};
+    int gusar = 2;
+    NodeValue value_ = &gusar;
     NodeValue default_value_{};
     char short_name_;
     std::string full_name_;

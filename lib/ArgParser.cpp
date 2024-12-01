@@ -7,8 +7,8 @@ using namespace ArgumentParser;
 
 template<typename ValueType>
 ValueType GetValueFromNodeValue(NodeValue* value) {
-    if (auto intPtr = std::get_if<ValueType>(value)) {
-        return *intPtr;
+    if (auto intPtr = std::get_if<ValueType*>(value)) {
+        return **intPtr;
     }
     throw std::invalid_argument("Tried to get wrong value type from param");
 }
@@ -31,20 +31,8 @@ Argument Argument::MultiValue(size_t min_value) {
     return *this;
 }
 
-template<typename ValueStorage>
-Argument Argument::StoreValue(ValueStorage& value_storage) {
-    value_ = &value_storage;
-    return *this;
-}
-
-template<typename ValueStorage>
-Argument Argument::StoreValues(ValueStorage &value_storage) {
-    *value_ = value_storage;
-    return *this;
-}
-
 NodeValue* Argument::value() {
-    return value_;
+    return &value_;
 }
 
 size_t Argument::min_multi_value() const {
@@ -125,11 +113,11 @@ bool ArgParser::ProcessValue(Argument* argument, const std::string& value) {
         help_called_ = true;
     NodeValue* arg_value = argument->value();
 
-    if (std::holds_alternative<std::vector<bool>>(*arg_value))
+    if (std::holds_alternative<std::vector<bool>*>(*arg_value))
         GetValueFromNodeValue<std::vector<bool>>(arg_value).push_back(value == "true");
-    else if (std::holds_alternative<std::vector<bool>>(*arg_value))
+    else if (std::holds_alternative<std::vector<bool>*>(*arg_value))
         GetValueFromNodeValue<std::vector<bool>>(arg_value).push_back(std::stoi(value));
-    else if (std::holds_alternative<std::vector<std::string>>(*arg_value))
+    else if (std::holds_alternative<std::vector<std::string>*>(*arg_value))
         GetValueFromNodeValue<std::vector<std::string>>(arg_value).push_back(value);
     else
         return false;
@@ -157,8 +145,6 @@ bool ArgParser::GetFlag(const std::string& full_name) {
 template<typename ValueType>
 Argument ArgParser::AddArgument(const std::string& full_name, const std::string& param_description, char short_name) {
     Node* node = bst_.add(full_name);
-    NodeValue value_storage = std::vector<ValueType>();
-    node->argument->StoreValue(value_storage);
     node->argument->SetPositionalStorage(&positional_storage_);
     if (short_name != '\0')
         nodes_by_short_name_[short_name - 'a'] = node;
@@ -174,19 +160,19 @@ Argument ArgParser::AddStringArgument(char short_name, const std::string& full_n
 }
 
 Argument ArgParser::AddIntArgument(const std::string &full_name, const std::string &param_description) {
-    return AddArgument<std::string>(full_name, param_description);
+    return AddArgument<int>(full_name, param_description);
 }
 
 Argument ArgParser::AddIntArgument(char short_name, const std::string& full_name, const std::string& param_description) {
-    return AddArgument<std::string>(full_name, param_description, short_name);
+    return AddArgument<int>(full_name, param_description, short_name);
 }
 
 Argument ArgParser::AddFlag(const std::string &full_name, const std::string& param_description) {
-    return AddArgument<std::string>(full_name, param_description);
+    return AddArgument<bool>(full_name, param_description);
 }
 
 Argument ArgParser::AddFlag(char short_name, const std::string& full_name, const std::string& param_description) {
-    return AddArgument<std::string>(full_name, param_description, short_name);
+    return AddArgument<bool>(full_name, param_description, short_name);
 }
 
 void ArgParser::AddHelp(const std::string &full_name, const std::string &help_description) {
