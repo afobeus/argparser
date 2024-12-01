@@ -16,12 +16,6 @@ ValueType GetValueFromNodeValue(NodeValue* value) {
 Argument::Argument(const std::string& description, ArgParser* parser) : description_(description),
 multi_value_(false), min_multi_value_(0), parser_(parser) {}
 
-
-Argument Argument::Default(const NodeValue& new_value) {
-    default_value_ = new_value;
-    return *this;
-}
-
 Argument Argument::Positional() {
     parser_->AddPositional(this);
     return *this;
@@ -63,23 +57,34 @@ std::string Argument::description() {
 
 ArgParser::ArgParser(const std::string& parser_description) : description_(parser_description) {}
 
+bool ArgParser::ProcessNamedArgument(const std::vector<std::string>& arg, int cur_index) {
+    Argument* argument;
+    std::string value;
+
+    size_t equal_pos = arg[cur_index].find('=');
+    if (equal_pos != std::string::npos) {
+        value = arg[cur_index].substr(equal_pos + 1, arg[cur_index].size() - equal_pos - 1);
+    } else {
+        if (cur_index + 1 >= arg.size())
+            return false;
+        value = arg[cur_index + 1];
+    }
+    if (arg[cur_index].starts_with("--")) {
+        std::string arg_name = arg[cur_index].substr(2, arg[cur_index].size() - arg[cur_index].find('=') - 1);
+        argument = bst_.find(arg_name)->value;
+    }
+    else {
+        argument = nodes_by_short_name_[arg[cur_index][1] - 'a']->value;
+    }
+    return ProcessValue(argument, value);
+}
+
 bool ArgParser::Parse(const std::vector<std::string>& arg) {
     int cur_positional_index = 0;
-    for (int i = 0; i < arg.size(); ++i) {
-        if (arg[i].starts_with('-') and arg[i].size() > 1 and 'a' <= arg[i][1] and arg[i][1] <= 'z') {
-            Node<Argument>* target_node = nodes_by_short_name_[arg[i][1] - 'a'];
-            if (not target_node or i + 1 >= arg.size())
-                return false;
-            return ProcessValue(target_node->value, arg[i + 1]);
-        }
-        else if (arg[i].starts_with("--")) {
-            std::string arg_name = arg[i].substr(2, arg[i].find('='));
-            Node<Argument>* target_node = bst_.find(arg_name);
-            if (not target_node)
-                return false;
-            return ProcessValue(target_node->value, arg[i].substr(arg[i].find('=') + 1));
-        }
-        else {
+    for (int i = 1; i < arg.size(); ++i) {
+        if (arg[i].starts_with('-') and arg[i].size() > 1 and not ('0' <= arg[i][1] and arg[i][1] <= '9')) {
+            ProcessNamedArgument(arg, i);
+        } else {
             if (cur_positional_index >= positional_storage_.size() or
             i + positional_storage_[cur_positional_index]->min_multi_value() >= arg.size())
                 return false;
@@ -96,9 +101,9 @@ bool ArgParser::Parse(const std::vector<std::string>& arg) {
 }
 
 bool ArgParser::Parse(int argc, char** argv) {
-    std::vector<std::string> arg(argc);
+    std::vector<std::string> arg(argc - 1);
     for (int i = 0; i < argc; ++i) {
-        arg[i] = argv[i];
+        arg[i - 1] = std::string(argv[i]);
     }
     return Parse(arg);
 }
