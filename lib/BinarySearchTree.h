@@ -8,63 +8,55 @@
 std::vector<int>*, std::vector<std::string>*>
 
 
-class Argument {
-public:
-    explicit Argument(const std::string& description);
-
-    template<typename ValueStorage>
-    Argument StoreValue(ValueStorage& value_storage) {
-        value_ = &value_storage;
-        return *this;
-    }
-
-    template<typename ValueStorage>
-    Argument StoreValues(ValueStorage& value_storage) {
-        return StoreValue(value_storage);
-    }
-
-    void SetPositionalStorage(std::vector<Argument*>* storage);
-
-    Argument Default(const NodeValue& value);
-    Argument Positional();
-    Argument MultiValue(size_t min_value=1);
-
-    NodeValue* value();
-    bool multi_value() const;
-    size_t min_multi_value() const;
-    size_t arguments_count() const;
-    char short_name();
-    std::string full_name();
-    std::string description();
-private:
-    int gusar = 2;
-    NodeValue value_ = &gusar;
-    NodeValue default_value_{};
-    char short_name_;
-    std::string full_name_;
-    std::string description_;
-    std::vector<Argument*>* positional_storage_;
-    bool multi_value_;
-    size_t min_multi_value_;
-    int arguments_count_;
-};
-
+template<typename ValueType>
 struct Node {
-    explicit Node(const std::string& key, Node* parent, Node* left, Node* right);
+    explicit Node(const std::string& key, Node* parent, Node* left, Node* right): key(key), parent(parent),
+                                                                                  left(left), right(right) {}
     std::string key;
-    Argument* argument;
+    ValueType* value;
     Node* left;
     Node* right;
     Node* parent;
 };
 
+template<typename ValueType>
 class BinarySearchTree {
 public:
-    Node* find(const std::string& value) const;
-    Node* add(const std::string& key);
-    Node* min(Node* node);
-    Node* next(Node* node);
-    void del(Node* node);
+    Node<ValueType>* find(const std::string& value) const {
+        Node<ValueType>* cur_node = root;
+        while (cur_node) {
+            if (value == cur_node->key)
+                return cur_node;
+            else if (value < cur_node->key)
+                cur_node = cur_node->left;
+            else
+                cur_node = cur_node->right;
+        }
+        return nullptr;
+    }
+
+    Node<ValueType>* add(const std::string& key) {
+        Node<ValueType>* found_node = find(key);
+        if (found_node)
+            return found_node;
+        if (not root)
+            return root = new Node<ValueType>(key, nullptr, nullptr, nullptr);
+        else {
+            Node<ValueType>* prev_node = nullptr;
+            Node<ValueType>* cur_node = root;
+            while (cur_node) {
+                prev_node = cur_node;
+                if (key < cur_node->key)
+                    cur_node = cur_node->left;
+                else
+                    cur_node = cur_node->right;
+            }
+            if (key < prev_node->key)
+                return prev_node->left = new Node<ValueType>(key, prev_node, nullptr, nullptr);
+            else
+                return prev_node->right = new Node<ValueType>(key, prev_node, nullptr, nullptr);
+        }
+    }
 private:
-    Node* root = nullptr;
+    Node<ValueType>* root = nullptr;
 };

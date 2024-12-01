@@ -13,7 +13,8 @@ ValueType GetValueFromNodeValue(NodeValue* value) {
     throw std::invalid_argument("Tried to get wrong value type from param");
 }
 
-Argument::Argument(const std::string& description) : description_(description), multi_value_(false), min_multi_value_(0) {}
+Argument::Argument(const std::string& description, ArgParser* parser) : description_(description),
+multi_value_(false), min_multi_value_(0), parser_(parser) {}
 
 
 Argument Argument::Default(const NodeValue& new_value) {
@@ -22,7 +23,7 @@ Argument Argument::Default(const NodeValue& new_value) {
 }
 
 Argument Argument::Positional() {
-    positional_storage_->push_back(this);
+    parser_->AddPositional(this);
     return *this;
 }
 
@@ -47,10 +48,6 @@ size_t Argument::arguments_count() const {
     return arguments_count_;
 }
 
-void Argument::SetPositionalStorage(std::vector<Argument*>* storage) {
-    positional_storage_ = storage;
-}
-
 char Argument::short_name() {
     return short_name_;
 }
@@ -70,17 +67,17 @@ bool ArgParser::Parse(const std::vector<std::string>& arg) {
     int cur_positional_index = 0;
     for (int i = 0; i < arg.size(); ++i) {
         if (arg[i].starts_with('-') and arg[i].size() > 1 and 'a' <= arg[i][1] and arg[i][1] <= 'z') {
-            Node* target_node = nodes_by_short_name_[arg[i][1] - 'a'];
+            Node<Argument>* target_node = nodes_by_short_name_[arg[i][1] - 'a'];
             if (not target_node or i + 1 >= arg.size())
                 return false;
-            return ProcessValue(target_node->argument, arg[i + 1]);
+            return ProcessValue(target_node->value, arg[i + 1]);
         }
         else if (arg[i].starts_with("--")) {
             std::string arg_name = arg[i].substr(2, arg[i].find('='));
-            Node* target_node = bst_.find(arg_name);
+            Node<Argument>* target_node = bst_.find(arg_name);
             if (not target_node)
                 return false;
-            return ProcessValue(target_node->argument, arg[i].substr(arg[i].find('=') + 1));
+            return ProcessValue(target_node->value, arg[i].substr(arg[i].find('=') + 1));
         }
         else {
             if (cur_positional_index >= positional_storage_.size() or
@@ -126,8 +123,8 @@ bool ArgParser::ProcessValue(Argument* argument, const std::string& value) {
 
 template<typename ValueType>
 ValueType ArgParser::GetValue(const std::string& full_name, int index) {
-    Node* found_node = bst_.find(full_name);
-    return GetValueFromNodeValue<ValueType>(found_node->argument->value());
+    Node<Argument>* found_node = bst_.find(full_name);
+    return GetValueFromNodeValue<ValueType>(found_node->value->value());
 }
 
 std::string ArgParser::GetStringValue(const std::string& full_name, int index) {
@@ -144,11 +141,10 @@ bool ArgParser::GetFlag(const std::string& full_name) {
 
 template<typename ValueType>
 Argument ArgParser::AddArgument(const std::string& full_name, const std::string& param_description, char short_name) {
-    Node* node = bst_.add(full_name);
-    node->argument->SetPositionalStorage(&positional_storage_);
+    Node<Argument>* node = bst_.add(full_name);
     if (short_name != '\0')
         nodes_by_short_name_[short_name - 'a'] = node;
-    return Argument{param_description};
+    return Argument{param_description, this};
 }
 
 Argument ArgParser::AddStringArgument(const std::string& full_name, const std::string& param_description) {
@@ -191,4 +187,8 @@ std::string ArgParser::HelpDescription() {
 
 bool ArgParser::Help() {
     return help_called_;
+}
+
+void ArgParser::AddPositional(Argument* argument) {
+    positional_storage_.push_back(argument);
 }
