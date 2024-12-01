@@ -129,7 +129,7 @@ bool ArgParser::ProcessValue(Argument* argument, const std::string& value) {
 template<typename ValueType>
 ValueType ArgParser::GetValue(const std::string& full_name, int index) {
     Node<Argument>* found_node = bst_.find(full_name);
-    if (index == -1)
+    if (std::holds_alternative<ValueType*>(*found_node->value->value()))
         return *std::get<ValueType*>(*found_node->value->value());
     return (*std::get<std::vector<ValueType>*>(*found_node->value->value()))[index];
 }

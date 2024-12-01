@@ -63,8 +63,8 @@ public:
 
     bool Parse(const std::vector<std::string>& arg);
     bool Parse(int argc, char** argv);
-    std::string GetStringValue(const std::string& full_name, int index=-1);
-    int GetIntValue(const std::string& full_name, int index=-1);
+    std::string GetStringValue(const std::string& full_name, int index=0);
+    int GetIntValue(const std::string& full_name, int index=0);
     bool GetFlag(const std::string& full_name);
 
     void AddHelp(const std::string& full_name, const std::string& help_description="");
