@@ -7,7 +7,7 @@ class ArgParser;
 
 class Argument {
 public:
-    explicit Argument(const std::string& description, ArgParser* parser);
+    explicit Argument(const std::string& full_name, const std::string& description, char short_name, ArgParser* parser);
 
     template<typename ValueStorage>
     Argument StoreValue(ValueStorage& value_storage) {
@@ -36,8 +36,7 @@ public:
     std::string full_name();
     std::string description();
 private:
-    int gusar = 2;
-    NodeValue value_ = &gusar;
+    NodeValue value_;
     ArgParser* parser_;
     NodeValue default_value_{};
     char short_name_;
@@ -64,8 +63,8 @@ public:
 
     bool Parse(const std::vector<std::string>& arg);
     bool Parse(int argc, char** argv);
-    std::string GetStringValue(const std::string& full_name, int index=0);
-    int GetIntValue(const std::string& full_name, int index=0);
+    std::string GetStringValue(const std::string& full_name, int index=-1);
+    int GetIntValue(const std::string& full_name, int index=-1);
     bool GetFlag(const std::string& full_name);
 
     void AddHelp(const std::string& full_name, const std::string& help_description="");

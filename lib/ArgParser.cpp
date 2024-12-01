@@ -2,19 +2,13 @@
 #include "ArgParser.h"
 #include "BinarySearchTree.h"
 
+#include <iostream>
 
 using namespace ArgumentParser;
 
-template<typename ValueType>
-ValueType GetValueFromNodeValue(NodeValue* value) {
-    if (auto intPtr = std::get_if<ValueType*>(value)) {
-        return **intPtr;
-    }
-    throw std::invalid_argument("Tried to get wrong value type from param");
-}
-
-Argument::Argument(const std::string& description, ArgParser* parser) : description_(description),
-multi_value_(false), min_multi_value_(0), parser_(parser) {}
+Argument::Argument(const std::string& full_name, const std::string& description, char short_name, ArgParser* parser) :
+full_name_(full_name), description_(description), short_name_(short_name), multi_value_(false),
+min_multi_value_(0), arguments_count_(0), parser_(parser) {}
 
 Argument Argument::Positional() {
     parser_->AddPositional(this);
@@ -115,12 +109,18 @@ bool ArgParser::ProcessValue(Argument* argument, const std::string& value) {
         help_called_ = true;
     NodeValue* arg_value = argument->value();
 
-    if (std::holds_alternative<std::vector<bool>*>(*arg_value))
-        GetValueFromNodeValue<std::vector<bool>>(arg_value).push_back(value == "true");
+    if (std::holds_alternative<bool*>(*arg_value))
+        *std::get<bool*>(*arg_value) = value == "true" or value == "1";
+    else if (std::holds_alternative<int*>(*arg_value))
+        *std::get<int*>(*arg_value) = std::stoi(value);
+    else if (std::holds_alternative<std::string*>(*arg_value))
+        *std::get<std::string*>(*arg_value) = value;
     else if (std::holds_alternative<std::vector<bool>*>(*arg_value))
-        GetValueFromNodeValue<std::vector<bool>>(arg_value).push_back(std::stoi(value));
+        std::get<std::vector<bool>*>(*arg_value)->push_back(value == "true" or value == "1");
+    else if (std::holds_alternative<std::vector<bool>*>(*arg_value))
+        std::get<std::vector<int>*>(*arg_value)->push_back(std::stoi(value));
     else if (std::holds_alternative<std::vector<std::string>*>(*arg_value))
-        GetValueFromNodeValue<std::vector<std::string>>(arg_value).push_back(value);
+        std::get<std::vector<std::string>*>(*arg_value)->push_back(value);
     else
         return false;
     return true;
@@ -129,7 +129,9 @@ bool ArgParser::ProcessValue(Argument* argument, const std::string& value) {
 template<typename ValueType>
 ValueType ArgParser::GetValue(const std::string& full_name, int index) {
     Node<Argument>* found_node = bst_.find(full_name);
-    return GetValueFromNodeValue<ValueType>(found_node->value->value());
+    if (index == -1)
+        return *std::get<ValueType*>(*found_node->value->value());
+    return (*std::get<std::vector<ValueType>*>(*found_node->value->value()))[index];
 }
 
 std::string ArgParser::GetStringValue(const std::string& full_name, int index) {
@@ -149,7 +151,11 @@ Argument ArgParser::AddArgument(const std::string& full_name, const std::string&
     Node<Argument>* node = bst_.add(full_name);
     if (short_name != '\0')
         nodes_by_short_name_[short_name - 'a'] = node;
-    return Argument{param_description, this};
+    auto* argument = new Argument(full_name, param_description, short_name, this);
+    auto* value_storage = new std::vector<ValueType>{};
+    argument->StoreValues(*value_storage);
+    node->value = argument;
+    return *argument;
 }
 
 Argument ArgParser::AddStringArgument(const std::string& full_name, const std::string& param_description) {
