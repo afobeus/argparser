@@ -2,7 +2,6 @@
 #include "ArgParser.h"
 #include "BinarySearchTree.h"
 
-#include <iostream>
 
 using namespace ArgumentParser;
 
@@ -48,8 +47,13 @@ std::string Argument::description() {
     return description_;
 }
 
+void Argument::ParserDelObligate() {
+    parser_.
+}
 
-ArgParser::ArgParser(const std::string& parser_description) : description_(parser_description) {}
+
+ArgParser::ArgParser(const std::string& parser_description) : description_(parser_description), obligate_count_(0),
+help_called_(false) {}
 
 bool ArgParser::ProcessNamedArgument(const std::vector<std::string>& arg, int cur_index) {
     Argument* argument;
@@ -117,7 +121,7 @@ bool ArgParser::ProcessValue(Argument* argument, const std::string& value) {
         *std::get<std::string*>(*arg_value) = value;
     else if (std::holds_alternative<std::vector<bool>*>(*arg_value))
         std::get<std::vector<bool>*>(*arg_value)->push_back(value == "true" or value == "1");
-    else if (std::holds_alternative<std::vector<bool>*>(*arg_value))
+    else if (std::holds_alternative<std::vector<int>*>(*arg_value))
         std::get<std::vector<int>*>(*arg_value)->push_back(std::stoi(value));
     else if (std::holds_alternative<std::vector<std::string>*>(*arg_value))
         std::get<std::vector<std::string>*>(*arg_value)->push_back(value);
@@ -155,6 +159,7 @@ Argument ArgParser::AddArgument(const std::string& full_name, const std::string&
     auto* value_storage = new std::vector<ValueType>{};
     argument->StoreValues(*value_storage);
     node->value = argument;
+    ++obligate_count_;
     return *argument;
 }
 
@@ -202,4 +207,8 @@ bool ArgParser::Help() {
 
 void ArgParser::AddPositional(Argument* argument) {
     positional_storage_.push_back(argument);
+}
+
+void ArgParser::DelObligate() {
+    --obligate_count_;
 }
