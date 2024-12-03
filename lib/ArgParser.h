@@ -31,6 +31,8 @@ public:
             value_ = new std::string(new_value);
         else
             value_ = new ValueType(new_value);
+        is_default_ = true;
+        CallDelDefault();
         return *this;
     }
     Argument& Positional();
@@ -40,9 +42,12 @@ public:
     bool multi_value() const;
     size_t min_multi_value() const;
     size_t arguments_count() const;
+    void increase_arguments_count();
     char short_name();
     std::string full_name();
     std::string description();
+    void CallDelDefault();
+    bool is_default();
 private:
     NodeValue value_;
     ArgParser* parser_;
@@ -50,12 +55,14 @@ private:
     std::string full_name_;
     std::string description_;
     bool multi_value_;
+    bool is_default_;
     size_t min_multi_value_;
     int arguments_count_;
 };
 
 class ArgParser {
     friend Argument& Argument::Positional();
+    friend void Argument::CallDelDefault();
 
 public:
     explicit ArgParser(const std::string& parser_description);
@@ -86,6 +93,7 @@ private:
     std::vector<Argument*> positional_storage_{};
     std::string help_name_;
     bool help_called_;
+    int needed_argument_count_;
 
     template<typename ValueType>
     ValueType GetValue(const std::string& full_name, int index=0);
@@ -95,6 +103,7 @@ private:
     bool ProcessValue(Argument* argument, const std::string& value);
     bool ProcessNamedArgument(const std::vector<std::string>& arg, int cur_index);
     void AddPositional(Argument* argument);
+    void DeleteDefaultFromCount();
 };
 
 } // namespace ArgumentParser

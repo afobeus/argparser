@@ -7,7 +7,7 @@ using namespace ArgumentParser;
 
 Argument::Argument(const std::string& full_name, const std::string& description, char short_name, ArgParser* parser) :
 full_name_(full_name), description_(description), short_name_(short_name), multi_value_(false),
-min_multi_value_(0), arguments_count_(0), parser_(parser) {}
+min_multi_value_(0), arguments_count_(0), parser_(parser), is_default_(false) {}
 
 Argument& Argument::Positional() {
     parser_->AddPositional(this);
@@ -15,6 +15,7 @@ Argument& Argument::Positional() {
 }
 
 Argument& Argument::MultiValue(size_t min_value) {
+    multi_value_ = true;
     min_multi_value_ = min_value;
     return *this;
 }
@@ -47,8 +48,20 @@ std::string Argument::description() {
     return description_;
 }
 
+void Argument::CallDelDefault() {
+    parser_->DeleteDefaultFromCount();
+}
+
+void Argument::increase_arguments_count() {
+    ++arguments_count_;
+}
+
+bool Argument::is_default() {
+    return is_default_;
+}
+
 ArgParser::ArgParser(const std::string& parser_description) : description_(parser_description),
-help_called_(false) {}
+help_called_(false), needed_argument_count_(0) {}
 
 bool ArgParser::ProcessNamedArgument(const std::vector<std::string>& arg, int cur_index) {
     Argument* argument;
@@ -69,6 +82,8 @@ bool ArgParser::ProcessNamedArgument(const std::vector<std::string>& arg, int cu
     else {
         argument = &nodes_by_short_name_[arg[cur_index][1] - 'a']->value;
     }
+    if (argument->arguments_count() == 0 and not argument->is_default())
+        --needed_argument_count_;
     return ProcessValue(argument, value);
 }
 
@@ -83,14 +98,17 @@ bool ArgParser::Parse(const std::vector<std::string>& arg) {
                 return false;
 
             int j = i + 1;
-            while (ProcessValue(positional_storage_[cur_positional_index], arg[j]))
+            --needed_argument_count_;
+            while (ProcessValue(positional_storage_[cur_positional_index], arg[j])) {
                 ++j;
+                positional_storage_[cur_positional_index]->increase_arguments_count();
+            }
             if (j <= i + positional_storage_[cur_positional_index]->min_multi_value() >= arg.size())
                 return false;
             i = j - 1;
         }
     }
-    return true;
+    return needed_argument_count_ <= 0;
 }
 
 bool ArgParser::Parse(int argc, char** argv) {
@@ -107,6 +125,7 @@ bool ArgParser::ProcessValue(Argument* argument, const std::string& value) {
     if (argument->full_name() == help_name_)
         help_called_ = true;
     NodeValue* arg_value = argument->value();
+    argument->increase_arguments_count();
 
     if (std::holds_alternative<bool*>(*arg_value))
         *std::get<bool*>(*arg_value) = value == "true" or value == "1";
@@ -153,6 +172,7 @@ Argument& ArgParser::AddArgument(const std::string& full_name, const std::string
     node->value = Argument(full_name, param_description, short_name, this);
     auto* value_storage = new std::vector<ValueType>{};
     node->value.StoreValues(*value_storage);
+    ++needed_argument_count_;
     return node->value;
 }
 
@@ -200,4 +220,8 @@ bool ArgParser::Help() {
 
 void ArgParser::AddPositional(Argument* argument) {
     positional_storage_.push_back(argument);
+}
+
+void ArgParser::DeleteDefaultFromCount() {
+    --needed_argument_count_;
 }
