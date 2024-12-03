@@ -26,8 +26,11 @@ public:
     }
 
     template<typename ValueType>
-    Argument Default(const ValueType& new_value) {
-        //value_ = new_value;
+    Argument Default(ValueType new_value) {
+        if constexpr (std::is_same_v<ValueType, const char*>)
+            value_ = new std::string(new_value);
+        else
+            value_ = new ValueType(new_value);
         return *this;
     }
     Argument Positional();
