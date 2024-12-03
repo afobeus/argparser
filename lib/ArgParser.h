@@ -15,26 +15,26 @@ public:
     explicit Argument(const std::string& full_name, const std::string& description, char short_name, ArgParser* parser);
 
     template<typename ValueStorage>
-    Argument StoreValue(ValueStorage& value_storage) {
+    Argument& StoreValue(ValueStorage& value_storage) {
         value_ = &value_storage;
         return *this;
     }
 
     template<typename ValueStorage>
-    Argument StoreValues(ValueStorage& value_storage) {
+    Argument& StoreValues(ValueStorage& value_storage) {
         return StoreValue(value_storage);
     }
 
     template<typename ValueType>
-    Argument Default(ValueType new_value) {
+    Argument& Default(ValueType new_value) {
         if constexpr (std::is_same_v<ValueType, const char*>)
             value_ = new std::string(new_value);
         else
             value_ = new ValueType(new_value);
         return *this;
     }
-    Argument Positional();
-    Argument MultiValue(size_t min_value=1);
+    Argument& Positional();
+    Argument& MultiValue(size_t min_value=1);
 
     NodeValue* value();
     bool multi_value() const;
@@ -55,7 +55,7 @@ private:
 };
 
 class ArgParser {
-    friend Argument Argument::Positional();
+    friend Argument& Argument::Positional();
 
 public:
     explicit ArgParser(const std::string& parser_description);

@@ -9,12 +9,12 @@ Argument::Argument(const std::string& full_name, const std::string& description,
 full_name_(full_name), description_(description), short_name_(short_name), multi_value_(false),
 min_multi_value_(0), arguments_count_(0), parser_(parser) {}
 
-Argument Argument::Positional() {
+Argument& Argument::Positional() {
     parser_->AddPositional(this);
     return *this;
 }
 
-Argument Argument::MultiValue(size_t min_value) {
+Argument& Argument::MultiValue(size_t min_value) {
     min_multi_value_ = min_value;
     return *this;
 }
@@ -63,7 +63,7 @@ bool ArgParser::ProcessNamedArgument(const std::vector<std::string>& arg, int cu
         value = arg[cur_index + 1];
     }
     if (arg[cur_index].starts_with("--")) {
-        std::string arg_name = arg[cur_index].substr(2, arg[cur_index].size() - arg[cur_index].find('=') - 1);
+        std::string arg_name = arg[cur_index].substr(2, arg[cur_index].find('=') - 2);
         argument = &bst_.find(arg_name)->value;
     }
     else {
