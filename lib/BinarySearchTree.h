@@ -13,7 +13,7 @@ struct Node {
     explicit Node(const std::string& key, Node* parent, Node* left, Node* right): key(key), parent(parent),
                                                                                   left(left), right(right) {}
     std::string key;
-    ValueType* value;
+    ValueType value;
     Node* left;
     Node* right;
     Node* parent;

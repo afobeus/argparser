@@ -2,11 +2,16 @@
 
 #include "BinarySearchTree.h"
 
+#include <string>
+#include <vector>
+#include <iostream>
+
 namespace ArgumentParser {
 class ArgParser;
 
 class Argument {
 public:
+    explicit Argument() = default;
     explicit Argument(const std::string& full_name, const std::string& description, char short_name, ArgParser* parser);
 
     template<typename ValueStorage>
@@ -22,8 +27,8 @@ public:
 
     template<typename ValueType>
     Argument Default(const ValueType& new_value) {
-//        default_value_ = new_value;
-//        return *this;
+        //value_ = new_value;
+        return *this;
     }
     Argument Positional();
     Argument MultiValue(size_t min_value=1);
@@ -38,7 +43,6 @@ public:
 private:
     NodeValue value_;
     ArgParser* parser_;
-    NodeValue default_value_{};
     char short_name_;
     std::string full_name_;
     std::string description_;
@@ -52,14 +56,14 @@ class ArgParser {
 
 public:
     explicit ArgParser(const std::string& parser_description);
-    Argument AddStringArgument(const std::string& full_name, const std::string& description="");
-    Argument AddStringArgument(char short_name, const std::string& full_name,
+    Argument& AddStringArgument(const std::string& full_name, const std::string& description="");
+    Argument& AddStringArgument(char short_name, const std::string& full_name,
                                const std::string& description="");
-    Argument AddIntArgument(const std::string& full_name, const std::string& description="");
-    Argument AddIntArgument(char short_name, const std::string& full_name,
+    Argument& AddIntArgument(const std::string& full_name, const std::string& description="");
+    Argument& AddIntArgument(char short_name, const std::string& full_name,
                             const std::string& description="");
-    Argument AddFlag(const std::string& full_name, const std::string& description="");
-    Argument AddFlag(char short_name, const std::string& full_name, const std::string& description="");
+    Argument& AddFlag(const std::string& full_name, const std::string& description="");
+    Argument& AddFlag(char short_name, const std::string& full_name, const std::string& description="");
 
     bool Parse(const std::vector<std::string>& arg);
     bool Parse(int argc, char** argv);
@@ -83,7 +87,7 @@ private:
     template<typename ValueType>
     ValueType GetValue(const std::string& full_name, int index=0);
     template<typename ValueType>
-    Argument AddArgument(const std::string& full_name, const std::string& param_description, char short_name='\0');
+    Argument& AddArgument(const std::string& full_name, const std::string& param_description, char short_name='\0');
 
     bool ProcessValue(Argument* argument, const std::string& value);
     bool ProcessNamedArgument(const std::vector<std::string>& arg, int cur_index);

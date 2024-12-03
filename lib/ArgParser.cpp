@@ -47,12 +47,7 @@ std::string Argument::description() {
     return description_;
 }
 
-void Argument::ParserDelObligate() {
-    parser_.
-}
-
-
-ArgParser::ArgParser(const std::string& parser_description) : description_(parser_description), obligate_count_(0),
+ArgParser::ArgParser(const std::string& parser_description) : description_(parser_description),
 help_called_(false) {}
 
 bool ArgParser::ProcessNamedArgument(const std::vector<std::string>& arg, int cur_index) {
@@ -69,10 +64,10 @@ bool ArgParser::ProcessNamedArgument(const std::vector<std::string>& arg, int cu
     }
     if (arg[cur_index].starts_with("--")) {
         std::string arg_name = arg[cur_index].substr(2, arg[cur_index].size() - arg[cur_index].find('=') - 1);
-        argument = bst_.find(arg_name)->value;
+        argument = &bst_.find(arg_name)->value;
     }
     else {
-        argument = nodes_by_short_name_[arg[cur_index][1] - 'a']->value;
+        argument = &nodes_by_short_name_[arg[cur_index][1] - 'a']->value;
     }
     return ProcessValue(argument, value);
 }
@@ -133,9 +128,9 @@ bool ArgParser::ProcessValue(Argument* argument, const std::string& value) {
 template<typename ValueType>
 ValueType ArgParser::GetValue(const std::string& full_name, int index) {
     Node<Argument>* found_node = bst_.find(full_name);
-    if (std::holds_alternative<ValueType*>(*found_node->value->value()))
-        return *std::get<ValueType*>(*found_node->value->value());
-    return (*std::get<std::vector<ValueType>*>(*found_node->value->value()))[index];
+    if (std::holds_alternative<ValueType*>(*found_node->value.value()))
+        return *std::get<ValueType*>(*found_node->value.value());
+    return (*std::get<std::vector<ValueType>*>(*found_node->value.value()))[index];
 }
 
 std::string ArgParser::GetStringValue(const std::string& full_name, int index) {
@@ -151,39 +146,37 @@ bool ArgParser::GetFlag(const std::string& full_name) {
 }
 
 template<typename ValueType>
-Argument ArgParser::AddArgument(const std::string& full_name, const std::string& param_description, char short_name) {
+Argument& ArgParser::AddArgument(const std::string& full_name, const std::string& param_description, char short_name) {
     Node<Argument>* node = bst_.add(full_name);
     if (short_name != '\0')
         nodes_by_short_name_[short_name - 'a'] = node;
-    auto* argument = new Argument(full_name, param_description, short_name, this);
+    node->value = Argument(full_name, param_description, short_name, this);
     auto* value_storage = new std::vector<ValueType>{};
-    argument->StoreValues(*value_storage);
-    node->value = argument;
-    ++obligate_count_;
-    return *argument;
+    node->value.StoreValues(*value_storage);
+    return node->value;
 }
 
-Argument ArgParser::AddStringArgument(const std::string& full_name, const std::string& param_description) {
+Argument& ArgParser::AddStringArgument(const std::string& full_name, const std::string& param_description) {
     return AddArgument<std::string>(full_name, param_description);
 }
 
-Argument ArgParser::AddStringArgument(char short_name, const std::string& full_name, const std::string& param_description) {
+Argument& ArgParser::AddStringArgument(char short_name, const std::string& full_name, const std::string& param_description) {
     return AddArgument<std::string>(full_name, param_description, short_name);
 }
 
-Argument ArgParser::AddIntArgument(const std::string &full_name, const std::string &param_description) {
+Argument& ArgParser::AddIntArgument(const std::string &full_name, const std::string &param_description) {
     return AddArgument<int>(full_name, param_description);
 }
 
-Argument ArgParser::AddIntArgument(char short_name, const std::string& full_name, const std::string& param_description) {
+Argument& ArgParser::AddIntArgument(char short_name, const std::string& full_name, const std::string& param_description) {
     return AddArgument<int>(full_name, param_description, short_name);
 }
 
-Argument ArgParser::AddFlag(const std::string &full_name, const std::string& param_description) {
+Argument& ArgParser::AddFlag(const std::string &full_name, const std::string& param_description) {
     return AddArgument<bool>(full_name, param_description);
 }
 
-Argument ArgParser::AddFlag(char short_name, const std::string& full_name, const std::string& param_description) {
+Argument& ArgParser::AddFlag(char short_name, const std::string& full_name, const std::string& param_description) {
     return AddArgument<bool>(full_name, param_description, short_name);
 }
 
@@ -207,8 +200,4 @@ bool ArgParser::Help() {
 
 void ArgParser::AddPositional(Argument* argument) {
     positional_storage_.push_back(argument);
-}
-
-void ArgParser::DelObligate() {
-    --obligate_count_;
 }
