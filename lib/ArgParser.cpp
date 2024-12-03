@@ -98,11 +98,10 @@ bool ArgParser::Parse(const std::vector<std::string>& arg) {
             i + positional_storage_[cur_positional_index]->min_multi_value() >= arg.size())
                 return false;
 
-            int j = i + 1;
+            int j = i;
             --needed_argument_count_;
-            while (ProcessValue(positional_storage_[cur_positional_index], arg[j])) {
+            while (j < arg.size() and ProcessValue(positional_storage_[cur_positional_index], arg[j])) {
                 ++j;
-                positional_storage_[cur_positional_index]->increase_arguments_count();
             }
             if (j <= i + positional_storage_[cur_positional_index]->min_multi_value() >= arg.size())
                 return false;
