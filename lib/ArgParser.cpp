@@ -81,7 +81,9 @@ bool ArgParser::ProcessNamedArgument(const std::vector<std::string>& arg, int cu
     else {
         argument = &nodes_by_short_name_[arg[cur_index][1] - 'a']->value;
     }
-    if (argument->arguments_count() == 0 and not argument->is_default())
+    if (argument->arguments_count() == 0 and not argument->is_default() and not argument->multi_value())
+        --needed_argument_count_;
+    if (argument->multi_value() and not argument->is_default() and argument->arguments_count() >= argument->min_multi_value())
         --needed_argument_count_;
     return ProcessValue(argument, value);
 }
