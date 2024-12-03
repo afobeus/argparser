@@ -71,9 +71,8 @@ bool ArgParser::ProcessNamedArgument(const std::vector<std::string>& arg, int cu
     if (equal_pos != std::string::npos) {
         value = arg[cur_index].substr(equal_pos + 1, arg[cur_index].size() - equal_pos - 1);
     } else {
-        if (cur_index + 1 >= arg.size())
-            return false;
-        value = arg[cur_index + 1];
+        if (cur_index + 1 < arg.size())
+            value = arg[cur_index + 1];
     }
     if (arg[cur_index].starts_with("--")) {
         std::string arg_name = arg[cur_index].substr(2, arg[cur_index].find('=') - 2);
@@ -108,7 +107,7 @@ bool ArgParser::Parse(const std::vector<std::string>& arg) {
             i = j - 1;
         }
     }
-    return needed_argument_count_ <= 0;
+    return help_called_ or needed_argument_count_ <= 0;
 }
 
 bool ArgParser::Parse(int argc, char** argv) {
