@@ -47,7 +47,7 @@ private:
     Argument& AddArgument(const std::string& full_name, const std::string& param_description, char short_name='\0');
 
     bool ProcessValue(Argument* argument, const std::string& value);
-    bool ProcessNamedArgument(const std::vector<std::string>& arg, int cur_index);
+    bool ProcessNamedArgument(const std::vector<std::string>& arg, int& cur_index);
     void AddPositional(Argument* argument);
     void DeleteDefaultFromCount();
 };

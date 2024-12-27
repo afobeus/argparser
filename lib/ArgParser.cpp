@@ -9,9 +9,10 @@ using namespace ArgumentParser;
 ArgParser::ArgParser(const std::string& parser_description) : description_(parser_description),
 help_called_(false), needed_argument_count_(0) {}
 
-bool ArgParser::ProcessNamedArgument(const std::vector<std::string>& arg, int cur_index) {
+bool ArgParser::ProcessNamedArgument(const std::vector<std::string>& arg, int& original_index) {
     Argument* argument;
     std::string value;
+    int cur_index = original_index;
 
     size_t equal_pos = arg[cur_index].find('=');
     if (equal_pos != std::string::npos) {
@@ -41,6 +42,8 @@ bool ArgParser::ProcessNamedArgument(const std::vector<std::string>& arg, int cu
         }
 
     }
+    if (equal_pos == std::string::npos and not argument->is_flag())
+        ++original_index;
     if (argument->arguments_count() == 0 and not argument->is_default() and not argument->multi_value())
         --needed_argument_count_;
     if (argument->multi_value() and not argument->is_default() and argument->arguments_count() >= argument->min_multi_value())
@@ -164,12 +167,12 @@ Argument& ArgParser::AddFlag(char short_name, const std::string& full_name, cons
 }
 
 void ArgParser::AddHelp(const std::string &full_name, const std::string &help_description) {
-    AddArgument<std::string>(full_name, help_description);
-    help_name_ = full_name;
+    AddHelp('\0', full_name, help_description);
 }
 
 void ArgParser::AddHelp(char short_name, const std::string &full_name, const std::string &help_description) {
     AddArgument<std::string>(full_name, help_description, short_name);
+    --needed_argument_count_;
     help_name_ = full_name;
 }
 

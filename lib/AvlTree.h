@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <iostream>
 #include <variant>
 #include <string>
 #include <vector>
@@ -82,6 +83,8 @@ private:
 
     void rotateLeft(Node<ValueType>*& node) {
         Node<ValueType>* right_child = node->right;
+        if (getBalance(node) != 0)
+            return;
         if (node->right)
             node->right = right_child->left;
         if (right_child) {
@@ -107,6 +110,8 @@ private:
 
     void rotateRight(Node<ValueType>*& node) {
         Node<ValueType>* left_child = node->left;
+        if (getBalance(node) != 0)
+            return;
         if (node->left)
             node->left = left_child->right;
         if (left_child) {
@@ -139,12 +144,12 @@ private:
                 if (getBalance(node->left) < 0) {
                     rotateRight(node->left);
                 }
-                rotateRight(node);
+                rotateLeft(node);
             } else if (balance < -1) {
                 if (getBalance(node->right) > 0) {
                     rotateLeft(node->right);
                 }
-                rotateLeft(node);
+                rotateRight(node);
             }
 
             node = node->parent;
