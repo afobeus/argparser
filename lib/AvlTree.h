@@ -81,49 +81,53 @@ private:
     }
 
     void rotateLeft(Node<ValueType>*& node) {
-        Node<ValueType>* rightChild = node->right;
+        Node<ValueType>* right_child = node->right;
         if (node->right)
-            node->right = rightChild->left;
-        if (rightChild->left) {
-            rightChild->left->parent = node;
+            node->right = right_child->left;
+        if (right_child) {
+            if (right_child->left) {
+                right_child->left->parent = node;
+            }
+            right_child->left = node;
+            right_child->parent = node->parent;
         }
-        rightChild->left = node;
 
-        rightChild->parent = node->parent;
         if (!node->parent) {
-            root = rightChild;
+            root = right_child;
         } else if (node == node->parent->left) {
-            node->parent->left = rightChild;
+            node->parent->left = right_child;
         } else {
-            node->parent->right = rightChild;
+            node->parent->right = right_child;
         }
-        node->parent = rightChild;
+        if (node) node->parent = right_child;
 
         updateHeight(node);
-        updateHeight(rightChild);
+        updateHeight(right_child);
     }
 
     void rotateRight(Node<ValueType>*& node) {
-        Node<ValueType>* leftChild = node->left;
+        Node<ValueType>* left_child = node->left;
         if (node->left)
-            node->left = leftChild->right;
-        if (leftChild->right) {
-            leftChild->right->parent = node;
+            node->left = left_child->right;
+        if (left_child) {
+            if (left_child->right) {
+                left_child->right->parent = node;
+            }
+            left_child->right = node;
+            left_child->parent = node->parent;
         }
-        leftChild->right = node;
 
-        leftChild->parent = node->parent;
         if (!node->parent) {
-            root = leftChild;
+            root = left_child;
         } else if (node == node->parent->right) {
-            node->parent->right = leftChild;
+            node->parent->right = left_child;
         } else {
-            node->parent->left = leftChild;
+            node->parent->left = left_child;
         }
-        node->parent = leftChild;
+        if (node) node->parent = left_child;
 
         updateHeight(node);
-        updateHeight(leftChild);
+        updateHeight(left_child);
     }
 
     void rebalance(Node<ValueType>* node) {
