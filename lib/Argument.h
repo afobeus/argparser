@@ -1,0 +1,63 @@
+#pragma once
+
+#include "AvlTree.h"
+
+#include <string>
+#include <vector>
+#include <iostream>
+
+namespace ArgumentParser {
+class ArgParser;
+
+class Argument {
+public:
+    explicit Argument() = default;
+    explicit Argument(const std::string& full_name, const std::string& description, char short_name, ArgParser* parser);
+
+    template<typename ValueStorage>
+    Argument& StoreValue(ValueStorage& value_storage) {
+        value_ = &value_storage;
+        return *this;
+    }
+
+    template<typename ValueStorage>
+    Argument& StoreValues(ValueStorage& value_storage) {
+        return StoreValue(value_storage);
+    }
+
+    template<typename ValueType>
+    Argument& Default(ValueType new_value) {
+        if constexpr (std::is_same_v<ValueType, const char*>)
+            value_ = new std::string(new_value);
+        else
+            value_ = new ValueType(new_value);
+        is_default_ = true;
+        CallDelDefault();
+        return *this;
+    }
+    Argument& Positional();
+    Argument& MultiValue(size_t min_value=1);
+
+    NodeValue* value();
+    bool multi_value() const;
+    size_t min_multi_value() const;
+    size_t arguments_count() const;
+    void increase_arguments_count();
+    char short_name();
+    std::string full_name();
+    std::string description();
+    void CallDelDefault();
+    bool is_default();
+private:
+    NodeValue value_;
+    ArgParser* parser_;
+    char short_name_;
+    std::string full_name_;
+    std::string description_;
+    bool multi_value_;
+    bool is_default_;
+    size_t min_multi_value_;
+    int arguments_count_;
+};
+
+}
