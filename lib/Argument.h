@@ -35,29 +35,37 @@ public:
         CallDelDefault();
         return *this;
     }
+
     Argument& Positional();
     Argument& MultiValue(size_t min_value=1);
 
     NodeValue* value();
     bool multi_value() const;
+    bool is_default();
+
     size_t min_multi_value() const;
     size_t arguments_count() const;
-    void increase_arguments_count();
-    char short_name();
+
     std::string full_name();
     std::string description();
+
+    void increase_arguments_count();
     void CallDelDefault();
-    bool is_default();
+    char short_name();
+
 private:
     NodeValue value_;
-    ArgParser* parser_;
-    char short_name_;
-    std::string full_name_;
-    std::string description_;
     bool multi_value_;
     bool is_default_;
+
     size_t min_multi_value_;
-    int arguments_count_;
+    size_t arguments_count_;
+
+    std::string full_name_;
+    std::string description_;
+
+    ArgParser* parser_;
+    char short_name_;
 };
 
 }
