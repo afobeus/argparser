@@ -23,9 +23,23 @@ bool ArgParser::ProcessNamedArgument(const std::vector<std::string>& arg, int cu
     if (arg[cur_index].starts_with("--")) {
         std::string arg_name = arg[cur_index].substr(2, arg[cur_index].find('=') - 2);
         argument = &bst_.find(arg_name)->value;
+        if (argument->is_flag())
+            value = "true";
     }
     else {
         argument = &nodes_by_short_name_[arg[cur_index][1] - 'a']->value;
+        if (argument->is_flag()) {
+            int index = 1;
+            while (index < arg[cur_index].size()) {
+                argument = &nodes_by_short_name_[arg[cur_index][index] - 'a']->value;
+                bool result = ProcessValue(argument, "true");
+                if (not result)
+                    return false;
+                ++index;
+            }
+            return true;
+        }
+
     }
     if (argument->arguments_count() == 0 and not argument->is_default() and not argument->multi_value())
         --needed_argument_count_;
@@ -35,13 +49,13 @@ bool ArgParser::ProcessNamedArgument(const std::vector<std::string>& arg, int cu
 }
 
 bool ArgParser::Parse(const std::vector<std::string>& arg) {
-    int cur_positional_index = 0;
     for (int i = 1; i < arg.size(); ++i) {
         if (arg[i].starts_with('-') and arg[i].size() > 1 and not ('0' <= arg[i][1] and arg[i][1] <= '9')) {
             ProcessNamedArgument(arg, i);
         } else {
+            int cur_positional_index = 0;
             if (cur_positional_index >= positional_storage_.size() or
-            i + positional_storage_[cur_positional_index]->min_multi_value() >= arg.size())
+                i + positional_storage_[cur_positional_index]->min_multi_value() >= arg.size())
                 return false;
 
             int j = i;
@@ -139,11 +153,14 @@ Argument& ArgParser::AddIntArgument(char short_name, const std::string& full_nam
 }
 
 Argument& ArgParser::AddFlag(const std::string &full_name, const std::string& param_description) {
-    return AddArgument<bool>(full_name, param_description);
+    return AddFlag('\0', full_name, param_description);
 }
 
 Argument& ArgParser::AddFlag(char short_name, const std::string& full_name, const std::string& param_description) {
-    return AddArgument<bool>(full_name, param_description, short_name);
+    Argument& argument = AddArgument<bool>(full_name, param_description, short_name);
+    argument.SetFlag();
+    --needed_argument_count_;
+    return argument;
 }
 
 void ArgParser::AddHelp(const std::string &full_name, const std::string &help_description) {

@@ -40,8 +40,10 @@ public:
     Argument& MultiValue(size_t min_value=1);
 
     NodeValue* value();
+
     bool multi_value() const;
     bool is_default() const;
+    bool is_flag() const;
 
     size_t min_multi_value() const;
     size_t arguments_count() const;
@@ -51,12 +53,15 @@ public:
 
     void increase_arguments_count();
     void CallDelDefault() const;
+    void SetFlag();
     char short_name() const;
 
 private:
     NodeValue value_;
+
     bool multi_value_;
     bool is_default_;
+    bool is_flag_;
 
     size_t min_multi_value_;
     size_t arguments_count_;
