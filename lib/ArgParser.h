@@ -8,7 +8,7 @@ namespace ArgumentParser {
 
 class ArgParser {
     friend Argument& Argument::Positional();
-    friend void Argument::CallDelDefault();
+    friend void Argument::CallDelDefault() const;
 
 public:
     explicit ArgParser(const std::string& parser_description);

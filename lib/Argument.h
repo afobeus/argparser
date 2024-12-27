@@ -41,7 +41,7 @@ public:
 
     NodeValue* value();
     bool multi_value() const;
-    bool is_default();
+    bool is_default() const;
 
     size_t min_multi_value() const;
     size_t arguments_count() const;
@@ -50,8 +50,8 @@ public:
     std::string description();
 
     void increase_arguments_count();
-    void CallDelDefault();
-    char short_name();
+    void CallDelDefault() const;
+    char short_name() const;
 
 private:
     NodeValue value_;

@@ -12,7 +12,7 @@ Argument& Argument::Positional() {
     return *this;
 }
 
-Argument& Argument::MultiValue(size_t min_value) {
+Argument& Argument::MultiValue(const size_t min_value) {
     multi_value_ = true;
     min_multi_value_ = min_value;
     return *this;
@@ -34,7 +34,7 @@ size_t Argument::arguments_count() const {
     return arguments_count_;
 }
 
-char Argument::short_name() {
+char Argument::short_name() const {
     return short_name_;
 }
 
@@ -46,7 +46,7 @@ std::string Argument::description() {
     return description_;
 }
 
-void Argument::CallDelDefault() {
+void Argument::CallDelDefault() const {
     parser_->DeleteDefaultFromCount();
 }
 
@@ -54,6 +54,6 @@ void Argument::increase_arguments_count() {
     ++arguments_count_;
 }
 
-bool Argument::is_default() {
+bool Argument::is_default() const {
     return is_default_;
 }
