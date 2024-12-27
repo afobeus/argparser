@@ -62,28 +62,28 @@ public:
             prev_node->left = new_node;
         else
             prev_node->right = new_node;
-        rebalance(prev_node);
+        Rebalance(prev_node);
         return new_node;
     }
 private:
     Node<ValueType>* root = nullptr;
-    int getHeight(Node<ValueType>* node) {
+    int GetHeight(Node<ValueType>* node) {
         return node ? node->height : 0;
     }
 
-    int getBalance(Node<ValueType>* node) {
-        return node ? getHeight(node->left) - getHeight(node->right) : 0;
+    int GetBalance(Node<ValueType>* node) {
+        return node ? GetHeight(node->left) - GetHeight(node->right) : 0;
     }
 
-    void updateHeight(Node<ValueType>* node) {
+    void UpdateHeight(Node<ValueType>* node) {
         if (node) {
-            node->height = 1 + std::max(getHeight(node->left), getHeight(node->right));
+            node->height = 1 + std::max(GetHeight(node->left), GetHeight(node->right));
         }
     }
 
-    void rotateLeft(Node<ValueType>*& node) {
+    void RotateLeft(Node<ValueType>*& node) {
         Node<ValueType>* right_child = node->right;
-        if (getBalance(node) != 0)
+        if (GetBalance(node) != 0)
             return;
         if (node->right)
             node->right = right_child->left;
@@ -104,13 +104,13 @@ private:
         }
         if (node) node->parent = right_child;
 
-        updateHeight(node);
-        updateHeight(right_child);
+        UpdateHeight(node);
+        UpdateHeight(right_child);
     }
 
-    void rotateRight(Node<ValueType>*& node) {
+    void RotateRight(Node<ValueType>*& node) {
         Node<ValueType>* left_child = node->left;
-        if (getBalance(node) != 0)
+        if (GetBalance(node) != 0)
             return;
         if (node->left)
             node->left = left_child->right;
@@ -131,25 +131,25 @@ private:
         }
         if (node) node->parent = left_child;
 
-        updateHeight(node);
-        updateHeight(left_child);
+        UpdateHeight(node);
+        UpdateHeight(left_child);
     }
 
-    void rebalance(Node<ValueType>* node) {
+    void Rebalance(Node<ValueType>* node) {
         while (node) {
-            updateHeight(node);
-            int balance = getBalance(node);
+            UpdateHeight(node);
+            int balance = GetBalance(node);
 
             if (balance > 1) {
-                if (getBalance(node->left) < 0) {
-                    rotateRight(node->left);
+                if (GetBalance(node->left) < 0) {
+                    RotateRight(node->left);
                 }
-                rotateLeft(node);
+                RotateLeft(node);
             } else if (balance < -1) {
-                if (getBalance(node->right) > 0) {
-                    rotateLeft(node->right);
+                if (GetBalance(node->right) > 0) {
+                    RotateLeft(node->right);
                 }
-                rotateRight(node);
+                RotateRight(node);
             }
 
             node = node->parent;

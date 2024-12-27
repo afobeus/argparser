@@ -82,6 +82,19 @@ bool ArgParser::Parse(int argc, char** argv) {
     return Parse(arg);
 }
 
+bool IsValidInteger(const std::string& str) {
+    size_t start = 0;
+    if (str[0] == '+' || str[0] == '-') {
+        start = 1;
+    }
+    for (size_t i = start; i < str.length(); ++i) {
+        if (!isdigit(str[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool ArgParser::ProcessValue(Argument* argument, const std::string& value) {
     if (not argument->multi_value() and argument->arguments_count())
         return false;
@@ -92,13 +105,13 @@ bool ArgParser::ProcessValue(Argument* argument, const std::string& value) {
 
     if (std::holds_alternative<bool*>(*arg_value))
         *std::get<bool*>(*arg_value) = value == "true" or value == "1";
-    else if (std::holds_alternative<int*>(*arg_value))
+    else if (std::holds_alternative<int*>(*arg_value) and IsValidInteger(value))
         *std::get<int*>(*arg_value) = std::stoi(value);
     else if (std::holds_alternative<std::string*>(*arg_value))
         *std::get<std::string*>(*arg_value) = value;
     else if (std::holds_alternative<std::vector<bool>*>(*arg_value))
         std::get<std::vector<bool>*>(*arg_value)->push_back(value == "true" or value == "1");
-    else if (std::holds_alternative<std::vector<int>*>(*arg_value))
+    else if (std::holds_alternative<std::vector<int>*>(*arg_value) and IsValidInteger(value))
         std::get<std::vector<int>*>(*arg_value)->push_back(std::stoi(value));
     else if (std::holds_alternative<std::vector<std::string>*>(*arg_value))
         std::get<std::vector<std::string>*>(*arg_value)->push_back(value);
