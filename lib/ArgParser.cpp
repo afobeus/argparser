@@ -1,6 +1,6 @@
 #include <stdexcept>
 #include "ArgParser.h"
-#include "BinarySearchTree.h"
+#include "AvlTree.h"
 
 
 using namespace ArgumentParser;

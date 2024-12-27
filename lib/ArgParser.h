@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BinarySearchTree.h"
+#include "AvlTree.h"
 
 #include <string>
 #include <vector>
@@ -87,7 +87,7 @@ public:
     std::string HelpDescription();
 
 private:
-    BinarySearchTree<Argument> bst_;
+    AvlTree<Argument> bst_;
     std::string description_;
     Node<Argument>* nodes_by_short_name_['z' - 'a' + 1] = {nullptr};
     std::vector<Argument*> positional_storage_{};
