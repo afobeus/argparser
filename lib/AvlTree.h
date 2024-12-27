@@ -82,7 +82,8 @@ private:
 
     void rotateLeft(Node<ValueType>*& node) {
         Node<ValueType>* rightChild = node->right;
-        node->right = rightChild->left;
+        if (node->right)
+            node->right = rightChild->left;
         if (rightChild->left) {
             rightChild->left->parent = node;
         }
@@ -104,7 +105,8 @@ private:
 
     void rotateRight(Node<ValueType>*& node) {
         Node<ValueType>* leftChild = node->left;
-        node->left = leftChild->right;
+        if (node->left)
+            node->left = leftChild->right;
         if (leftChild->right) {
             leftChild->right->parent = node;
         }
