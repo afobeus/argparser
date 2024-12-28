@@ -6,9 +6,9 @@
 #include <string>
 #include <vector>
 
-#define NodeValue std::variant<bool*, std::vector<bool>*, \
+typedef std::variant<bool*, std::vector<bool>*, \
     int*, std::vector<int>*, \
-    std::string*, std::vector<std::string>*>
+    std::string*, std::vector<std::string>*> NodeValue;
 
 
 template<typename ValueType>
@@ -28,7 +28,7 @@ template<typename ValueType>
 class AvlTree {
 public:
     Node<ValueType>* find(const std::string& value) const {
-        Node<ValueType>* cur_node = root;
+        Node<ValueType>* cur_node = root_;
         while (cur_node) {
             if (value == cur_node->key)
                 return cur_node;
@@ -44,11 +44,11 @@ public:
         Node<ValueType>* found_node = find(key);
         if (found_node)
             return found_node;
-        if (not root)
-            return root = new Node<ValueType>(key, nullptr);
+        if (not root_)
+            return root_ = new Node<ValueType>(key, nullptr);
 
         Node<ValueType>* prev_node = nullptr;
-        Node<ValueType>* cur_node = root;
+        Node<ValueType>* cur_node = root_;
         while (cur_node) {
             prev_node = cur_node;
             if (key < cur_node->key)
@@ -66,8 +66,8 @@ public:
         return new_node;
     }
 private:
-    Node<ValueType>* root = nullptr;
-    int GetHeight(Node<ValueType>* node) {
+    Node<ValueType>* root_ = nullptr;
+    uint32_t GetHeight(Node<ValueType>* node) {
         return node ? node->height : 0;
     }
 
@@ -81,58 +81,41 @@ private:
         }
     }
 
-    void RotateLeft(Node<ValueType>*& node) {
+    Node<ValueType>* RotateLeft(Node<ValueType>* node) {
         Node<ValueType>* right_child = node->right;
-        if (GetBalance(node) != 0)
-            return;
-        if (node->right)
-            node->right = right_child->left;
-        if (right_child) {
-            if (right_child->left) {
-                right_child->left->parent = node;
-            }
-            right_child->left = node;
-            right_child->parent = node->parent;
-        }
+        node->right = right_child->left;
+        right_child->left = node;
 
-        if (!node->parent) {
-            root = right_child;
-        } else if (node == node->parent->left) {
-            node->parent->left = right_child;
-        } else {
-            node->parent->right = right_child;
-        }
-        if (node) node->parent = right_child;
+        right_child->parent = node->parent;
+        node->parent = right_child;
+        if (node->right)
+            node->right->parent = node;
 
         UpdateHeight(node);
         UpdateHeight(right_child);
+        return right_child;
     }
 
-    void RotateRight(Node<ValueType>*& node) {
+    Node<ValueType>* RotateRight(Node<ValueType>* node) {
         Node<ValueType>* left_child = node->left;
-        if (GetBalance(node) != 0)
-            return;
-        if (node->left)
-            node->left = left_child->right;
-        if (left_child) {
-            if (left_child->right) {
-                left_child->right->parent = node;
-            }
-            left_child->right = node;
-            left_child->parent = node->parent;
-        }
+        node->left = left_child->right;
+        left_child->right = node;
 
-        if (!node->parent) {
-            root = left_child;
-        } else if (node == node->parent->right) {
-            node->parent->right = left_child;
-        } else {
-            node->parent->left = left_child;
-        }
-        if (node) node->parent = left_child;
+        left_child->parent = node->parent;
+        node->parent = left_child;
+        if (node->left)
+            node->left->parent = node;
 
         UpdateHeight(node);
         UpdateHeight(left_child);
+        return left_child;
+    }
+
+    void UpdateParent(Node<ValueType>* node, Node<ValueType>* new_node) {
+        if (new_node->parent and new_node->parent->left == node)
+            new_node->parent->left = new_node;
+        else if (new_node->parent)
+            new_node->parent->right = new_node;
     }
 
     void Rebalance(Node<ValueType>* node) {
@@ -140,16 +123,20 @@ private:
             UpdateHeight(node);
             int balance = GetBalance(node);
 
-            if (balance > 1) {
-                if (GetBalance(node->left) < 0) {
-                    RotateRight(node->left);
+            if (balance == 2) {
+                if (GetBalance(node->left) == -1) {
+                    node->left = RotateLeft(node->left);
                 }
-                RotateLeft(node);
-            } else if (balance < -1) {
-                if (GetBalance(node->right) > 0) {
-                    RotateLeft(node->right);
+                Node<ValueType>* new_root = RotateRight(node);
+                UpdateParent(node, new_root);
+                if (node == root_) root_ = new_root;
+            } else if (balance == -2) {
+                if (GetBalance(node->right) == 1) {
+                    node->right = RotateRight(node->right);
                 }
-                RotateRight(node);
+                Node<ValueType>* new_root = RotateLeft(node);
+                UpdateParent(node, new_root);
+                if (node == root_) root_ = new_root;
             }
 
             node = node->parent;
